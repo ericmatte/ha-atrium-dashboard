@@ -105,7 +105,7 @@
    vacuum spins, playing media lets notes drift up. Alerts stay still. */
 .atrium-orb-badge-status.is-presence ha-icon { animation: atrium-walk .9s ease-in-out infinite alternate; }
 .atrium-orb-badge-status.is-presence::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: .12em solid #8cc1ff; pointer-events: none; animation: atrium-ping 1.8s cubic-bezier(0,0,.2,1) infinite; }
-.atrium-orb-badge-activity.is-vacuum ha-icon { animation: atrium-spin 6s linear infinite; }
+.atrium-orb-badge-activity.is-vacuum:not(.is-paused) ha-icon { animation: atrium-spin 6s linear infinite; }
 /* Notes rise only while playing (the badge stays, with a play icon, while
    the player is paused or idle).
    They are the MDI music-note / music glyphs drawn through a mask, so

@@ -38,7 +38,8 @@ const EN = {
 
   // Room tiles
   playPause: (name) => `Play/pause ${name}`,
-  pauseName: (name) => `Pause ${name}`,
+  vacuumRunningName: (name) => `${name} running`,
+  vacuumPausedName: (name) => `${name} paused`,
   heatingName: (name) => `${name} heating`,
   coolingName: (name) => `${name} cooling`,
   floorLightsAria: (on, total, floor) => `${on} of ${total} ${floor} lights on — turn ${on > 0 ? "off" : "on"}`,
@@ -150,7 +151,8 @@ const FR = {
   personAway: "Absent",
 
   playPause: (name) => `Lecture/pause ${name}`,
-  pauseName: (name) => `Mettre ${name} en pause`,
+  vacuumRunningName: (name) => `${name} en marche`,
+  vacuumPausedName: (name) => `${name} en pause`,
   heatingName: (name) => `${name} chauffe`,
   coolingName: (name) => `${name} refroidit`,
   floorLightsAria: (on, total, floor) => `${on} sur ${total} lumières allumées (${floor}) — ${on > 0 ? "éteindre" : "allumer"}`,

@@ -110,7 +110,7 @@ const heroBadgesKey = (els) => els.map((b) => `${b.className}|${b.textContent}|$
 // Screen-reader label of the bottom-right "what's running" badge, by kind.
 const ACTIVITY_LABEL = {
   media: (name) => t("playPause", name),
-  vacuum: (name) => t("pauseName", name),
+  vacuum: (name, { paused }) => t(paused ? "vacuumPausedName" : "vacuumRunningName", name),
   heating: (name) => t("heatingName", name),
   cooling: (name) => t("coolingName", name),
 };
@@ -954,8 +954,8 @@ class AtriumRooms extends HTMLElement {
 
     const activity = areaActivity(hass, data);
     ref.activity = activity;
-    ref.activityBadge.classList.toggle("is-paused", activity?.kind === "media" && !activity.playing);
-    this._setDotBadge(ref.activityBadge, activity, activity && ACTIVITY_LABEL[activity.kind](nameWithoutAreaPrefix(this._entityName(hass.entities?.[activity.entityId] || { entity_id: activity.entityId }), area)));
+    ref.activityBadge.classList.toggle("is-paused", !!activity?.paused);
+    this._setDotBadge(ref.activityBadge, activity, activity && ACTIVITY_LABEL[activity.kind](nameWithoutAreaPrefix(this._entityName(hass.entities?.[activity.entityId] || { entity_id: activity.entityId }), area), activity));
     for (const kind of Object.keys(ACTIVITY_LABEL)) ref.activityBadge.classList.toggle(`is-${kind}`, activity?.kind === kind);
 
     this._renderAreaMeta(ref.meta, area, data, alert);

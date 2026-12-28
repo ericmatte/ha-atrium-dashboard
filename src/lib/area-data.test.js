@@ -192,7 +192,7 @@ test("areaActivity: media playing beats a vacuum cleaning, which beats climate h
       "climate.hp": { state: "heat", attributes: { hvac_action: "heating" } },
     },
   };
-  assert.deepEqual(areaActivity(hass, data), { kind: "media", playing: true, icon: "mdi:pause", entityId: "media_player.tv", action: ["media_player", "media_play_pause"] });
+  assert.deepEqual(areaActivity(hass, data), { kind: "media", paused: false, icon: "mdi:pause", entityId: "media_player.tv", action: ["media_player", "media_play_pause"] });
   hass.states["media_player.tv"].state = "idle";
   assert.equal(areaActivity(hass, data).kind, "vacuum");
   hass.states["vacuum.roby"].state = "docked";
@@ -205,6 +205,27 @@ test("areaActivity: media playing beats a vacuum cleaning, which beats climate h
   assert.equal(areaActivity(hass, data), null);
 });
 
+test("areaActivity: a vacuum shows while cleaning, returning or paused, never docked, and tapping it runs no action", () => {
+  const data = emptyAreaData();
+  data.vacuums.push({ entity_id: "vacuum.roby" });
+  const hass = { states: { "vacuum.roby": { state: "cleaning", attributes: {} } } };
+  const badge = (paused) => ({ kind: "vacuum", paused, icon: "mdi:robot-vacuum", entityId: "vacuum.roby", action: null });
+  assert.deepEqual(areaActivity(hass, data), badge(false));
+  hass.states["vacuum.roby"].state = "returning";
+  assert.deepEqual(areaActivity(hass, data), badge(false));
+  hass.states["vacuum.roby"].state = "paused";
+  assert.deepEqual(areaActivity(hass, data), badge(true));
+  hass.states["vacuum.roby"].state = "docked";
+  assert.equal(areaActivity(hass, data), null);
+});
+
+test("areaActivity: a cleaning vacuum wins over a paused one", () => {
+  const data = emptyAreaData();
+  data.vacuums.push({ entity_id: "vacuum.paused" }, { entity_id: "vacuum.cleaning" });
+  const hass = { states: { "vacuum.paused": { state: "paused", attributes: {} }, "vacuum.cleaning": { state: "cleaning", attributes: {} } } };
+  assert.equal(areaActivity(hass, data).entityId, "vacuum.cleaning");
+});
+
 test("areaActivity: a paused or idle player shows play (after live activity); an off one shows nothing", () => {
   const data = emptyAreaData();
   data.mediaPlayers.push({ entity_id: "media_player.tv" });
@@ -212,7 +233,7 @@ test("areaActivity: a paused or idle player shows play (after live activity); an
   const hass = { states: { "media_player.tv": { state: "idle", attributes: {} }, "climate.hp": { state: "heat", attributes: { hvac_action: "heating" } } } };
   assert.equal(areaActivity(hass, data).kind, "heating");
   hass.states["climate.hp"].attributes.hvac_action = "idle";
-  assert.deepEqual(areaActivity(hass, data), { kind: "media", playing: false, icon: "mdi:play", entityId: "media_player.tv", action: ["media_player", "media_play_pause"] });
+  assert.deepEqual(areaActivity(hass, data), { kind: "media", paused: true, icon: "mdi:play", entityId: "media_player.tv", action: ["media_player", "media_play_pause"] });
   hass.states["media_player.tv"].state = "paused";
   assert.equal(areaActivity(hass, data).icon, "mdi:play");
   hass.states["media_player.tv"].state = "off";

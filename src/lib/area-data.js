@@ -161,26 +161,28 @@ export function areaStatusDot(presence, alert) {
 }
 
 // The one thing going on in the room, by priority: media playing, a vacuum
-// cleaning, climate actually heating or cooling (not merely switched on),
+// off its dock (a moving one before a paused one), climate actually heating or cooling (not merely switched on),
 // then a media player that's on but not playing (paused / idle) — last, so
 // an idle TV never hides live activity. An off player shows nothing.
-// `action` is what tapping it does; a media badge's icon is that action
+// `action` is what tapping it does (none: open its details); a media badge's icon is that action
 // (pause while playing, play otherwise).
 const MEDIA_PLAYING = new Set(["playing", "buffering"]);
+const VACUUM_MOVING = new Set(["cleaning", "returning"]);
 const MEDIA_OFF = new Set(["off", "standby", "unavailable", "unknown"]);
 export function areaActivity(hass, data) {
   const st = (e) => hass.states?.[e.entity_id];
   const media = (e, playing) => ({
     kind: "media",
-    playing,
+    paused: !playing,
     icon: playing ? "mdi:pause" : "mdi:play",
     entityId: e.entity_id,
     action: ["media_player", "media_play_pause"],
   });
   const playing = data.mediaPlayers.find((e) => MEDIA_PLAYING.has(st(e)?.state));
   if (playing) return media(playing, true);
-  const vacuum = data.vacuums.find((e) => st(e)?.state === "cleaning");
-  if (vacuum) return { kind: "vacuum", icon: "mdi:robot-vacuum", entityId: vacuum.entity_id, action: ["vacuum", "pause"] };
+  const movingVacuum = data.vacuums.find((e) => VACUUM_MOVING.has(st(e)?.state));
+  const vacuum = movingVacuum ?? data.vacuums.find((e) => st(e)?.state === "paused");
+  if (vacuum) return { kind: "vacuum", paused: !movingVacuum, icon: "mdi:robot-vacuum", entityId: vacuum.entity_id, action: null };
   for (const e of data.climates) {
     const action = st(e)?.attributes?.hvac_action;
     if (action === "heating") return { kind: "heating", icon: "mdi:fire", entityId: e.entity_id, action: null };
